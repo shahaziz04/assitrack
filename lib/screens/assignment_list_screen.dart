@@ -2,9 +2,12 @@ import 'package:flutter/material.dart';
 import '../models/assignment.dart';
 import '../data/assignments.dart';
 import '../widgets/assignment_card.dart';
+import '../widgets/stats_card.dart';
+import '../widgets/profile_avatar.dart';
 import 'assignment_detail_screen.dart';
 import 'assignment_form_screen.dart';
 import 'profile_screen.dart';
+import '../services/assignment_storage.dart';
 
 class AssignmentListScreen extends StatefulWidget {
   const AssignmentListScreen({super.key});
@@ -17,8 +20,35 @@ class AssignmentListScreen extends StatefulWidget {
 class _AssignmentListScreenState
     extends State<AssignmentListScreen> {
 
-  final List<Assignment> _assignments =
-  List.of(sampleAssignments);
+  final AssignmentStorage _storage = AssignmentStorage();
+
+  final List<Assignment> _assignments = [];
+
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAssignments();
+  }
+
+  Future<void> _loadAssignments() async {
+    final savedAssignments = await _storage.loadAssignments();
+
+    if (!mounted) return;
+
+    setState(() {
+      _assignments.addAll(
+        savedAssignments ?? sampleAssignments,
+      );
+
+      _isLoading = false;
+    });
+
+    if (savedAssignments == null) {
+      await _storage.saveAssignments(_assignments);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -28,18 +58,21 @@ class _AssignmentListScreenState
           'AssiTrack',
           style: TextStyle(
             fontWeight: FontWeight.bold,
+            color: Color(0xFF4D0135),
+            fontSize: 24,
           ),
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.account_circle_outlined),
+            icon: const ProfileAvatar(radius: 18),
             tooltip: 'Profile',
-            onPressed: () {
+            onPressed: _isLoading ? null : () {
               Navigator.push(
                 context,
                 MaterialPageRoute(
-                  builder: (context) =>
-                  const ProfileScreen(),
+                  builder: (context) => ProfileScreen(
+                    assignments: _assignments,
+                  ),
                 ),
               );
             },
@@ -47,54 +80,149 @@ class _AssignmentListScreenState
         ],
       ),
 
-      body: Padding(
+      body: _isLoading
+          ? const Center(
+        child: CircularProgressIndicator(),
+      )
+          : ListView(
         padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'My Assignments',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
+        children: [
+
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [
+                  Color(0xFFE5DBF8),
+                  Color(0xFFF3EDFC),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
               ),
+              borderRadius: BorderRadius.circular(20),
             ),
-            const Text(
-              'Keep track of your academic tasks.',
-            ),
-            const SizedBox(height: 16),
-
-            // Assignment list
-            Expanded(
-              child: ListView.builder(
-                itemCount: _assignments.length,
-                itemBuilder: (context, index) {
-                  final assignment = _assignments[index];
-
-                  return AssignmentCard(
-                    assignment: assignment,
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              AssignmentDetailScreen(
-                                assignment: assignment,
-                              ),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment:
+                    CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'YOUR STUDY COMPANION',
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 1.2,
+                          color: Color(0xFF6750A4),
                         ),
-                      );
-                    },
+                      ),
+
+                      SizedBox(height: 8),
+
+                      Text(
+                        'My Assignments',
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF4D0135),
+                        ),
+                      ),
+
+                      SizedBox(height: 8),
+
+                      Text(
+                        'Stay organised and keep track '
+                            'of your academic tasks.',
+                        style: TextStyle(
+                          fontSize: 13,
+                          height: 1.5,
+                          color: Color(0xFF655878),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(width: 12),
+
+                const CircleAvatar(
+                  radius: 32,
+                  backgroundColor: Color(0xFFF3EDFC),
+                  child: Icon(
+                    Icons.assignment_turned_in_outlined,
+                    size: 36,
+                    color: Color(0xFF7960B5),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          const SizedBox(height: 24),
+
+          const Text(
+            'Academic Overview',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF39265F),
+            ),
+          ),
+
+          const SizedBox(height: 8),
+
+          StatsCard(
+            assignments: _assignments,
+          ),
+
+          const SizedBox(height: 24),
+
+          const Text(
+            'Assignments',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF39265F),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+
+          ListView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: _assignments.length,
+            itemBuilder: (context, index) {
+              final assignment = _assignments[index];
+
+              return AssignmentCard(
+                assignment: assignment,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) =>
+                          AssignmentDetailScreen(
+                            assignment: assignment,
+                          ),
+                    ),
                   );
                 },
-              ),
-            ),
-          ],
-        ),
+              );
+            },
+          ),
+
+          const SizedBox(height: 72),
+        ],
       ),
 
       floatingActionButton: FloatingActionButton(
+        backgroundColor: const Color(0xFF6750A4),
+        foregroundColor: Colors.white,
         tooltip: 'Add Assignment',
-        onPressed: () {
+        onPressed: _isLoading ? null : () {
           Navigator.push(
             context,
             MaterialPageRoute(

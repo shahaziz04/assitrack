@@ -20,18 +20,26 @@ class AssignmentCard extends StatelessWidget {
         : 'Pending';
 
     final Color statusColor = assignment.isCompleted
-        ? Colors.green
+        ? const Color(0xFF2E7D32)
         : assignment.isOverdue
-        ? Colors.red
-        : Colors.orange;
+        ? const Color(0xFFC62828)
+        : const Color(0xFF9A6700);
+
+    final Color cardColor = assignment.isCompleted
+        ? const Color(0xFFE6F2E8)
+        : assignment.isOverdue
+        ? const Color(0xFFFCE8E8)
+        : const Color(0xFFFDF8E1);
 
     final date = assignment.dueDate;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
-      color: assignment.isOverdue
-          ? Colors.red.shade50
-          : null,
+      color: cardColor,
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(16),
         leading: Icon(
@@ -49,11 +57,15 @@ class AssignmentCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const SizedBox(height: 6),
+
             Text(assignment.course),
+
             Text(
               'Due: ${date.day}/${date.month}/${date.year}',
             ),
+
             const SizedBox(height: 6),
+
             Text(
               status,
               style: TextStyle(
@@ -64,7 +76,10 @@ class AssignmentCard extends StatelessWidget {
           ],
         ),
         trailing: onTap != null
-            ? const Icon(Icons.chevron_right)
+            ? Icon(
+          Icons.chevron_right,
+          color: statusColor,
+        )
             : null,
         onTap: onTap,
       ),
