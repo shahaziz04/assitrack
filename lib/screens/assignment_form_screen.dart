@@ -35,8 +35,7 @@ class _AssignmentFormScreenState
     if (assignment != null) {
       _titleController.text = assignment.title;
       _courseController.text = assignment.course;
-      _descriptionController.text =
-          assignment.description;
+      _descriptionController.text = assignment.description;
       _dueDate = assignment.dueDate;
       _isCompleted = assignment.isCompleted;
     }
@@ -63,6 +62,45 @@ class _AssignmentFormScreenState
         _dueDate = selectedDate;
       });
     }
+  }
+
+  void _saveAssignment() {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    if (_dueDate == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please select a due date.'),
+        ),
+      );
+      return;
+    }
+
+    final existingAssignment = widget.assignment;
+
+    final Assignment savedAssignment;
+
+    if (existingAssignment != null) {
+      savedAssignment = existingAssignment.copyWith(
+          title: _titleController.text.trim(),
+          course: _courseController.text.trim(),
+          description: _descriptionController.text.trim(),
+          dueDate: _dueDate!,
+          isCompleted: _isCompleted,
+      );
+    } else {
+      savedAssignment = Assignment(
+        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        title: _titleController.text.trim(),
+        course: _courseController.text.trim(),
+        description: _descriptionController.text.trim(),
+        dueDate: _dueDate!,
+        isCompleted: _isCompleted,
+      );
+    }
+    Navigator.pop(context, savedAssignment);
   }
 
   @override
@@ -156,32 +194,10 @@ class _AssignmentFormScreenState
             const SizedBox(height: 16),
 
             FilledButton(
-              onPressed: () {
-                if (!_formKey.currentState!.validate()) {
-                  return;
-                }
-
-                if (_dueDate == null) {
-                  ScaffoldMessenger.of(context)
-                      .showSnackBar(
-                    const SnackBar(
-                      content: Text(
-                        'Please select a due date.',
-                      ),
-                    ),
-                  );
-                  return;
-                }
-
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Saving will be implemented in Milestone 2.',
-                    ),
-                  ),
-                );
-              },
-              child: const Text('Save Assignment'),
+              onPressed: _saveAssignment,
+              child: Text(
+                isEditing ? 'Update Assignment' : 'Save Assignment',
+              ),
             ),
 
             TextButton(

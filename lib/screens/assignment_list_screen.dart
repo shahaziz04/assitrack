@@ -50,6 +50,23 @@ class _AssignmentListScreenState
     }
   }
 
+  Future<void> _addAssignment() async {
+    final newAssignment = await Navigator.push<Assignment>(
+      context,
+      MaterialPageRoute(
+        builder: (context) => const AssignmentFormScreen(),
+      ),
+    );
+
+    if (newAssignment != null) {
+      setState(() {
+        _assignments.add(newAssignment);
+      });
+
+      await _storage.saveAssignments(_assignments);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -199,16 +216,37 @@ class _AssignmentListScreenState
 
               return AssignmentCard(
                 assignment: assignment,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          AssignmentDetailScreen(
-                            assignment: assignment,
-                          ),
-                    ),
+                  onTap: () async {
+                  final result =
+                  await Navigator.push<AssignmentDetailResult>(
+                  context,
+                  MaterialPageRoute(
+                  builder: (context) =>
+                  AssignmentDetailScreen(
+                  assignment: assignment,
+                  ),
+                  ),
                   );
+
+                  if (result != null) {
+                    setState(() {
+                      if (result.isDeleted) {
+                        _assignments.removeWhere(
+                              (item) => item.id == assignment.id,
+                        );
+                      } else if (result.assignment != null) {
+                        final index = _assignments.indexWhere(
+                              (item) => item.id == result.assignment!.id,
+                        );
+
+                        if (index != -1) {
+                          _assignments[index] = result.assignment!;
+                        }
+                      }
+                    });
+
+                    await _storage.saveAssignments(_assignments);
+                  }
                 },
               );
             },
@@ -222,15 +260,7 @@ class _AssignmentListScreenState
         backgroundColor: const Color(0xFF6750A4),
         foregroundColor: Colors.white,
         tooltip: 'Add Assignment',
-        onPressed: _isLoading ? null : () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) =>
-              const AssignmentFormScreen(),
-            ),
-          );
-        },
+        onPressed: _isLoading ? null : _addAssignment,
         child: const Icon(Icons.add),
       ),
     );
