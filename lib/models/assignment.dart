@@ -1,4 +1,3 @@
-
 class Assignment {
   final String id;
   final String title;
@@ -8,6 +7,7 @@ class Assignment {
   final bool isCompleted;
   final int hours;
   final DateTime createdAt;
+  final String priority;
 
   Assignment({
     required this.id,
@@ -17,18 +17,17 @@ class Assignment {
     required this.description,
     this.isCompleted = false,
     this.hours = 1,
+    this.priority = 'Medium',
     DateTime? createdAt,
   }) : createdAt = createdAt ?? DateTime.now();
 
-  // Check whether an assignment is overdue
   bool get isOverdue {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-
-    return !isCompleted && dueDate.isBefore(today);
+    final dueDay = DateTime(dueDate.year, dueDate.month, dueDate.day);
+    return !isCompleted && dueDay.isBefore(today);
   }
 
-  // Create an updated copy of an assignment
   Assignment copyWith({
     String? id,
     String? title,
@@ -37,6 +36,7 @@ class Assignment {
     String? description,
     bool? isCompleted,
     int? hours,
+    String? priority,
     DateTime? createdAt,
   }) {
     return Assignment(
@@ -47,11 +47,11 @@ class Assignment {
       description: description ?? this.description,
       isCompleted: isCompleted ?? this.isCompleted,
       hours: hours ?? this.hours,
+      priority: priority ?? this.priority,
       createdAt: createdAt ?? this.createdAt,
     );
   }
 
-  // Convert assignment into JSON-compatible data
   Map<String, dynamic> toJson() {
     return {
       'id': id,
@@ -61,6 +61,7 @@ class Assignment {
       'description': description,
       'isCompleted': isCompleted,
       'hours': hours,
+      'priority': priority,
       'createdAt': createdAt.toIso8601String(),
     };
   }
@@ -72,9 +73,13 @@ class Assignment {
       course: json['course'] as String,
       dueDate: DateTime.parse(json['dueDate'] as String),
       description: json['description'] as String,
-      isCompleted: json['isCompleted'] as bool,
-      hours: json['hours'] as int,
-      createdAt: DateTime.parse(json['createdAt'] as String),
+      isCompleted: json['isCompleted'] as bool? ?? false,
+      hours: json['hours'] as int? ?? 1,
+      // Older saved assignments do not contain priority.
+      priority: json['priority'] as String? ?? 'Medium',
+      createdAt: DateTime.parse(
+        json['createdAt'] as String? ?? DateTime.now().toIso8601String(),
+      ),
     );
   }
 }
