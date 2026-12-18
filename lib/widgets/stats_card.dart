@@ -186,7 +186,6 @@ class StatsCard extends StatelessWidget {
 
               const SizedBox(height: 21),
 
-              // PROGRESS SECTION
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
