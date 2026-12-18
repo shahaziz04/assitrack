@@ -133,7 +133,6 @@ class StatsCard extends StatelessWidget {
 
               const SizedBox(height: 19),
 
-              // FOUR INDIVIDUAL STATISTICS
               LayoutBuilder(
                 builder: (context, constraints) {
                   final spacing = 9.0;
@@ -149,7 +148,6 @@ class StatsCard extends StatelessWidget {
                         child: _StatTile(
                           label: 'Total',
                           value: total,
-                          icon: Icons.layers_rounded,
                           color: const Color(0xFF5275C7),
                           background: const Color(0xFFE8EEFF),
                         ),
@@ -159,7 +157,6 @@ class StatsCard extends StatelessWidget {
                         child: _StatTile(
                           label: 'Completed',
                           value: completed,
-                          icon: Icons.check_circle_rounded,
                           color: const Color(0xFF24865A),
                           background: const Color(0xFFE1F5E9),
                         ),
@@ -169,7 +166,6 @@ class StatsCard extends StatelessWidget {
                         child: _StatTile(
                           label: 'Pending',
                           value: pending,
-                          icon: Icons.hourglass_top_rounded,
                           color: const Color(0xFFB17A22),
                           background: const Color(0xFFFFF3D9),
                         ),
@@ -179,7 +175,6 @@ class StatsCard extends StatelessWidget {
                         child: _StatTile(
                           label: 'Overdue',
                           value: overdue,
-                          icon: Icons.warning_amber_rounded,
                           color: const Color(0xFFD94B5B),
                           background: const Color(0xFFFFE8EA),
                         ),
@@ -263,14 +258,12 @@ class StatsCard extends StatelessWidget {
 class _StatTile extends StatelessWidget {
   final String label;
   final int value;
-  final IconData icon;
   final Color color;
   final Color background;
 
   const _StatTile({
     required this.label,
     required this.value,
-    required this.icon,
     required this.color,
     required this.background,
   });
@@ -301,14 +294,6 @@ class _StatTile extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            icon,
-            color: color,
-            size: 19,
-          ),
-
-          const SizedBox(height: 5),
-
           TweenAnimationBuilder<int>(
             tween: IntTween(
               begin: 0,
