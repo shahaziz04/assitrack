@@ -17,7 +17,7 @@ Clone repository:
 
 Install dependencies and run the application:
 
-| flutter pub get 
+| flutter pub get |
 flutter run |
 | :---- |
 
